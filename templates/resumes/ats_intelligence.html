@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.ats-page {
+    min-height: 85vh;
+    padding: 55px 5%;
+    background: #faf5ff;
+}
+
+.ats-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.ats-eyebrow {
+    color: #bd76b9;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.ats-heading h1 {
+    color: #513b70;
+    font-size: 40px;
+    margin: 20px 0;
+    font-weight: 800;
+}
+
+.ats-heading p {
+    color: #8c7e9b;
+    font-size: 17px;
+}
+
+.ats-content {
+    max-width: 1250px;
+    margin: auto;
+}
+
+.ats-content h2 {
+    color: #513b70;
+    font-size: 25px;
+    margin-bottom: 28px;
+}
+
+.ats-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.ats-feature-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+    padding: 27px;
+    background: #fff;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.ats-feature-card:hover {
+    transform: translateY(-7px);
+    border-color: #bd83d7;
+    box-shadow: 0 12px 30px rgba(143, 75, 175, 0.15);
+    background: #fffaff;
+}
+
+.ats-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8e4f4, #eee1ff);
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+.ats-feature-card h3 {
+    color: #563c70;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.ats-feature-card p {
+    color: #8b7e96;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.ats-action {
+    margin-top: auto;
+    color: #a04dc2;
+    font-weight: 800;
+    padding-top: 8px;
+}
+
+.ats-feature-card:hover .ats-action {
+    color: #7132a5;
+}
+
+.ats-back {
+    display: inline-block;
+    margin-top: 35px;
+    text-decoration: none;
+    color: #9856ce;
+    font-weight: 700;
+}
+
+@media(max-width: 700px) {
+    .ats-feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ats-heading h1 {
+        font-size: 30px;
+    }
+}
+</style>
+
+<section class="ats-page">
+
+    <div class="ats-heading">
+
+        <div class="ats-eyebrow">
+            02 / ANALYZE
+        </div>
+
+        <h1>ATS Intelligence</h1>
+
+        <p>
+            Analyze your resume and improve ATS compatibility.
+        </p>
+
+    </div>
+
+    <div class="ats-content">
+
+        <h2>Explore Your Features</h2>
+
+        <div class="ats-feature-grid">
+
+            <!-- FEATURE 1 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'compatibility' %}">
+
+                <div class="ats-icon">📊</div>
+
+                <h3>ATS Compatibility Estimation</h3>
+
+                <p>
+                    Calculate resume completeness and review
+                    important professional sections.
+                </p>
+
+                <span class="ats-action">
+                    Check compatibility →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 2 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'keyword-analysis' %}">
+
+                <div class="ats-icon">🔍</div>
+
+                <h3>Keyword Analysis</h3>
+
+                <p>
+                    Compare resume content with a job description
+                    and identify matching and missing keywords.
+                </p>
+
+                <span class="ats-action">
+                    Analyze keywords →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 3 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'missing-sections' %}">
+
+                <div class="ats-icon">📄</div>
+
+                <h3>Missing Section Detection</h3>
+
+                <p>
+                    Find missing information in your education,
+                    skills, experience and projects.
+                </p>
+
+                <span class="ats-action">
+                    Find missing sections →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 4 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'formatting-review' %}">
+
+                <div class="ats-icon">📝</div>
+
+                <h3>Formatting Review</h3>
+
+                <p>
+                    Review summary length, skills and
+                    experience bullet structure.
+                </p>
+
+                <span class="ats-action">
+                    Review formatting →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 5 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'recommendations' %}">
+
+                <div class="ats-icon">💡</div>
+
+                <h3>Improvement Recommendations</h3>
+
+                <p>
+                    Receive practical suggestions based on
+                    your resume analysis.
+                </p>
+
+                <span class="ats-action">
+                    View recommendations →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 6 -->
+            <a class="ats-feature-card"
+               href="{% url 'resumes:ats_feature_action' 'ats-report' %}">
+
+                <div class="ats-icon">📑</div>
+
+                <h3>Complete ATS Report</h3>
+
+                <p>
+                    View your compatibility score, keywords,
+                    missing sections and recommendations together.
+                </p>
+
+                <span class="ats-action">
+                    Generate full report →
+                </span>
+
+            </a>
+
+        </div>
+
+        <a href="{% url 'resumes:career_tool_detail' 'ats-intelligence' %}"
+           class="ats-back">
+            ← Back to ATS Intelligence
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

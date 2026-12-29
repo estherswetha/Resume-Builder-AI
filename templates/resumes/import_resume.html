@@ -1,0 +1,223 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Quick Resume Builder | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'resumes/easy_resume.css' %}">
+
+<div class="er-page">
+    <div class="er-wrap">
+
+        <!-- PAGE HEADER -->
+        <div class="er-page-head">
+
+            <a class="er-back"
+               href="{% url 'resumes:easy_start' %}">
+                ← Easy Resume Studio
+            </a>
+
+            <span class="er-eyebrow">
+                GUIDED RESUME CREATION
+            </span>
+
+            <h1>Start with your story.</h1>
+
+            <p>
+                Add the details you know.
+                You can leave optional sections blank and come back later.
+            </p>
+
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="er-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="er-message error">
+                Please check the highlighted fields.
+                Your information has not been saved yet.
+            </div>
+        {% endif %}
+
+        <!-- FORM AND LIVE PREVIEW -->
+        <div class="er-editor-layout">
+
+            <!-- RESUME FORM -->
+            <form method="post"
+                  class="er-form-card"
+                  id="easyResumeForm">
+
+                {% csrf_token %}
+
+                <div class="er-form-intro">
+
+                    <div>
+                        <span class="er-eyebrow">YOUR DETAILS</span>
+                        <h2>Resume information</h2>
+                    </div>
+
+                    <span class="er-required-note">
+                        * Required fields
+                    </span>
+
+                </div>
+
+                <div class="er-field-grid">
+
+                    {% for field in form %}
+
+                        <div class="er-field
+                            {% if field.name == 'professional_summary'
+                            or field.name == 'education'
+                            or field.name == 'experience'
+                            or field.name == 'skills'
+                            or field.name == 'projects'
+                            or field.name == 'certifications'
+                            or field.name == 'job_description' %}
+                                er-field-wide
+                            {% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                    <i>*</i>
+                                {% endif %}
+
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="er-field-error">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- FORM BUTTONS -->
+                <div class="er-form-footer">
+
+                    <a class="er-btn er-btn-soft"
+                       href="{% url 'resumes:easy_start' %}">
+                        Cancel
+                    </a>
+
+                    <button class="er-btn er-btn-primary"
+                            type="submit">
+                        Create draft &amp; preview ↗
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- LIVE RESUME PREVIEW -->
+            <aside class="er-live-panel">
+
+                <div class="er-live-top">
+
+                    <span class="er-live-dot"></span>
+
+                    <span>LIVE PREVIEW</span>
+
+                    <small>Updates as you type</small>
+
+                </div>
+
+                <div class="er-mini-resume">
+
+                    <div class="er-mini-header">
+
+                        <div>
+                            <h2 id="liveName">Your Name</h2>
+                            <p id="liveRole">Target role</p>
+                        </div>
+
+                        <span>RG</span>
+
+                    </div>
+
+                    <p class="er-mini-contact">
+                        <span id="liveEmail">
+                            your.email@example.com
+                        </span>
+
+                        <span id="livePhone"></span>
+                    </p>
+
+                    <div class="er-mini-section">
+                        <b>PROFILE</b>
+                        <p id="liveSummary">
+                            Your professional summary will appear here as you type.
+                        </p>
+                    </div>
+
+                    <div class="er-mini-section">
+                        <b>SKILLS</b>
+                        <p id="liveSkills">
+                            Your skills will appear here.
+                        </p>
+                    </div>
+
+                    <div class="er-mini-section">
+                        <b>EDUCATION</b>
+                        <p id="liveEducation">
+                            Add your education details.
+                        </p>
+                    </div>
+
+                    <div class="er-mini-section">
+                        <b>PROJECTS</b>
+                        <p id="liveProjects">
+                            Add a project to show your practical work.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="er-tip">
+
+                    <strong>Helpful tip</strong>
+
+                    <p>
+                        Use clear facts, action verbs and measurable results
+                        when you have them. Never add skills or achievements
+                        you cannot support.
+                    </p>
+
+                </div>
+
+                <div class="er-live-check" id="liveCompletion">
+                    0 of 6 key sections filled
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'resumes/easy_resume.js' %}" defer></script>
+
+{% endblock %}

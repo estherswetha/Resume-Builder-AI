@@ -1,0 +1,367 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.jm-detail {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 30px 24px 60px;
+    background: #fff9fd;
+    min-height: 80vh;
+}
+
+.jm-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.jm-eyebrow {
+    color: #bd76b9;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.jm-heading h1 {
+    color: #583d72;
+    font-size: 34px;
+    margin: 16px 0;
+}
+
+.jm-heading p {
+    color: #8b7c99;
+    line-height: 1.7;
+}
+
+.jm-panel {
+    background: white;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 20px rgba(143, 75, 175, .05);
+}
+
+.jm-panel h2 {
+    color: #583d72;
+    margin-bottom: 18px;
+}
+
+.jm-detail label {
+    display: block;
+    color: #654779;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+
+.jm-detail select,
+.jm-detail textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #dcc8eb;
+    border-radius: 12px;
+    background: #fffaff;
+    color: #57416d;
+    font: inherit;
+}
+
+.jm-detail textarea {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.jm-button {
+    background: linear-gradient(110deg, #dc91c2, #9856ce);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 22px;
+    transition: .3s ease;
+}
+
+.jm-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(152, 86, 206, .2);
+}
+
+.jm-score-area {
+    text-align: center;
+    background: linear-gradient(135deg, #fff0fa, #f2eaff);
+    padding: 25px;
+    border-radius: 18px;
+    margin: 20px 0;
+}
+
+.jm-score {
+    font-size: 46px;
+    font-weight: 900;
+    color: #9756c8;
+}
+
+.jm-result-group {
+    border: 1px solid #efe3f5;
+    background: #fffaff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.jm-result-group h3 {
+    color: #654779;
+    margin-top: 0;
+}
+
+.jm-result-item {
+    padding: 14px 5px;
+    border-bottom: 1px solid #eee5f4;
+}
+
+.jm-result-item:last-child {
+    border-bottom: none;
+}
+
+.jm-result-item p {
+    color: #877a91;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 7px 0 0 26px;
+}
+
+.jm-good {
+    color: #21936a;
+    font-weight: 900;
+    margin-right: 9px;
+}
+
+.jm-warning {
+    color: #c77b30;
+    font-weight: 900;
+    margin-right: 9px;
+}
+
+.jm-note {
+    color: #8b7c99;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 22px;
+}
+
+.jm-empty {
+    padding: 20px;
+    background: #fff4fa;
+    border-radius: 12px;
+    color: #806d8d;
+    text-align: center;
+}
+
+.jm-back {
+    display: inline-block;
+    margin-top: 25px;
+    color: #9856ce;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+@media(max-width: 650px) {
+    .jm-heading h1 {
+        font-size: 27px;
+    }
+
+    .jm-panel {
+        padding: 20px;
+    }
+
+    .jm-button {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="jm-detail">
+
+    <div class="jm-heading">
+
+        <div class="jm-eyebrow">
+            RESUMEGEN.AI / JOB MATCH ANALYSIS
+        </div>
+
+        <h1>{{ feature.title }}</h1>
+
+        <p>{{ feature.description }}</p>
+
+    </div>
+
+
+    <!-- INPUT FORM -->
+    <div class="jm-panel">
+
+        <h2>Select Your Resume</h2>
+
+        <p>
+            Choose a saved resume and paste the job
+            description you want to compare it with.
+        </p>
+
+        {% if resumes %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="resume_id">
+                    Choose your saved resume
+                </label>
+
+                <select name="resume_id" id="resume_id" required>
+
+                    <option value="">Select your resume</option>
+
+                    {% for resume in resumes %}
+
+                        <option
+                            value="{{ resume.pk }}"
+                            {% if selected_resume_id == resume.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ resume.full_name|default:"Unnamed Candidate" }}
+                            | {{ resume.target_role|default:"Target role not added" }}
+                            | {{ resume.title|default:"Untitled Resume" }}
+                            | Resume #{{ resume.pk }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <label for="job_description">
+                    Paste Job Description
+                </label>
+
+                <textarea
+                    name="job_description"
+                    id="job_description"
+                    required
+                    maxlength="20000"
+                    placeholder="Paste the complete target job description here..."
+                >{{ job_description }}</textarea>
+
+                <button type="submit" class="jm-button">
+                    {% if feature.title == "Create Job-Specific Resume Version" %}
+                        Create Separate Resume Draft →
+                    {% else %}
+                        Analyze Job Match →
+                    {% endif %}
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="jm-empty">
+
+                <h3>No Saved Resume Found</h3>
+
+                <p>
+                    Create and save a resume before using Job Match AI.
+                </p>
+
+                <a href="{% url 'resumes:builder_create' %}"
+                   class="jm-back">
+                    Create a Resume →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ANALYSIS RESULTS -->
+    {% if result %}
+
+        <div class="jm-panel">
+
+            <h2>{{ result.title }}</h2>
+
+            {% if has_score %}
+
+                <div class="jm-score-area">
+
+                    <div class="jm-score">
+                        {{ result.score }}%
+                    </div>
+
+                    <p>
+                        Estimated keyword overlap for this analysis.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            {% for group in result.groups %}
+
+                <div class="jm-result-group">
+
+                    <h3>{{ group.heading }}</h3>
+
+                    {% for item in group.items %}
+
+                        <div class="jm-result-item">
+
+                            {% if item.status %}
+                                <span class="jm-good">✓</span>
+                            {% else %}
+                                <span class="jm-warning">!</span>
+                            {% endif %}
+
+                            <strong>{{ item.label }}</strong>
+
+                            <p>{{ item.detail }}</p>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>No results available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <p class="jm-note">
+                This feature uses local, rule-based keyword comparison.
+                It does not understand synonyms or guarantee a job match.
+                Include suggested skills or keywords only when they
+                accurately represent your qualifications.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <a href="{% url 'resumes:career_tool_detail' 'job-match' %}"
+       class="jm-back">
+        ← Back to Job Match AI
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,24 +1,28 @@
-
 from django.contrib import admin
-from .models import BuilderResume
+from .models import InterviewPractice
 
 
-@admin.register(BuilderResume)
-class BuilderResumeAdmin(admin.ModelAdmin):
+@admin.register(InterviewPractice)
+class InterviewPracticeAdmin(admin.ModelAdmin):
 
     list_display = (
-        "full_name",
-        "email",
-        "target_role",
-        "status",
-        "ats_score",
-        "updated_at",
+        "user",
+        "category",
+        "score",
+        "created_at",
     )
 
-    list_filter = ("status", "career_level")
+    list_filter = (
+        "category",
+        "created_at",
+    )
 
     search_fields = (
-        "full_name",
-        "email",
-        "target_role",
+        "user__username",
+        "question",
+        "answer",
+    )
+
+    readonly_fields = (
+        "created_at",
     )

@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.job-match-page {
+    min-height: 85vh;
+    padding: 55px 5%;
+    background: #faf5ff;
+}
+
+.job-match-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.job-match-heading .eyebrow {
+    color: #bd76b9;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.job-match-heading h1 {
+    color: #513b70;
+    font-size: 40px;
+    margin: 18px 0;
+    font-weight: 800;
+}
+
+.job-match-heading p {
+    color: #8c7e9b;
+    font-size: 17px;
+}
+
+.job-match-content {
+    max-width: 1250px;
+    margin: auto;
+}
+
+.job-match-content h2 {
+    color: #513b70;
+    font-size: 25px;
+    margin-bottom: 28px;
+}
+
+.job-match-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.job-match-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 205px;
+    padding: 27px;
+    background: #fff;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all .3s ease;
+}
+
+.job-match-card:hover {
+    transform: translateY(-7px);
+    border-color: #bd83d7;
+    box-shadow: 0 12px 30px rgba(143, 75, 175, .15);
+    background: #fffaff;
+}
+
+.job-match-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8e4f4, #eee1ff);
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.job-match-card h3 {
+    color: #563c70;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.job-match-card p {
+    color: #8b7e96;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.job-match-action {
+    color: #a04dc2;
+    font-weight: 800;
+    margin-top: auto;
+}
+
+.job-match-card:hover .job-match-action {
+    color: #7132a5;
+}
+
+.job-match-bottom {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.job-match-button {
+    display: inline-block;
+    padding: 16px 32px;
+    border-radius: 35px;
+    background: linear-gradient(110deg, #dc91c2, #9856ce);
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.job-match-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(152, 86, 206, .2);
+}
+
+@media(max-width: 700px) {
+    .job-match-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .job-match-heading h1 {
+        font-size: 30px;
+    }
+}
+</style>
+
+
+<section class="job-match-page">
+
+    <div class="job-match-heading">
+
+        <div class="eyebrow">
+            {{ feature.number }}
+        </div>
+
+        <h1>Job Match AI</h1>
+
+        <p>
+            Compare your resume with a target job description
+            and discover how your qualifications align.
+        </p>
+
+    </div>
+
+
+    <div class="job-match-content">
+
+        <h2>Explore Your Features</h2>
+
+        <div class="job-match-grid">
+
+            <!-- FEATURE 1 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'paste-description' %}">
+
+                <div class="job-match-icon">📋</div>
+
+                <h3>Paste Job Description</h3>
+
+                <p>
+                    Enter a target job description and
+                    extract its important requirements.
+                </p>
+
+                <span class="job-match-action">
+                    Add job description →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 2 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'skill-comparison' %}">
+
+                <div class="job-match-icon">⚖️</div>
+
+                <h3>Compare Your Skills</h3>
+
+                <p>
+                    Identify skills mentioned in the job
+                    description and compare them with your resume.
+                </p>
+
+                <span class="job-match-action">
+                    Compare skills →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 3 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'missing-keywords' %}">
+
+                <div class="job-match-icon">🔍</div>
+
+                <h3>Find Missing Keywords</h3>
+
+                <p>
+                    Discover important job-description terms
+                    that are not present in your resume.
+                </p>
+
+                <span class="job-match-action">
+                    Find missing keywords →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 4 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'experience-analysis' %}">
+
+                <div class="job-match-icon">💼</div>
+
+                <h3>Analyze Experience</h3>
+
+                <p>
+                    Check which job requirements appear
+                    in your recorded experience.
+                </p>
+
+                <span class="job-match-action">
+                    Analyze experience →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 5 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'recommendations' %}">
+
+                <div class="job-match-icon">💡</div>
+
+                <h3>Get Recommendations</h3>
+
+                <p>
+                    Receive suggestions to improve the
+                    relevance of your resume for this job.
+                </p>
+
+                <span class="job-match-action">
+                    Get suggestions →
+                </span>
+
+            </a>
+
+
+            <!-- FEATURE 6 -->
+            <a class="job-match-card"
+               href="{% url 'resumes:job_match_feature_action' 'create-version' %}">
+
+                <div class="job-match-icon">📄</div>
+
+                <h3>Create Job-Specific Resume Version</h3>
+
+                <p>
+                    Create a separate editable resume draft
+                    with the selected job description.
+                </p>
+
+                <span class="job-match-action">
+                    Create resume version →
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <div class="job-match-bottom">
+
+            <a href="{% url 'resumes:builder_create' %}"
+               class="job-match-button">
+                Create or Update My Resume ↗
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

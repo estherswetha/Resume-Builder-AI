@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Resume Completion Assistant | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'resumes/easy_resume.css' %}">
+
+<div class="er-page">
+    <div class="er-wrap er-narrow">
+
+        <!-- PAGE HEADER -->
+        <div class="er-page-head">
+
+            <a class="er-back"
+               href="{% url 'resumes:easy_start' %}">
+                ← Easy Resume Studio
+            </a>
+
+            <span class="er-eyebrow">
+                RESUME COMPLETION ASSISTANT
+            </span>
+
+            <h1>Make your resume stronger.</h1>
+
+            <p>
+                These checks show which common sections are present.
+                They do not measure your chance of getting hired.
+            </p>
+
+        </div>
+
+        <!-- COMPLETION CARD -->
+        <section class="er-completion-card">
+
+            <!-- SCORE -->
+            <div class="er-completion-score">
+
+                <strong>{{ score }}%</strong>
+
+                <span>Profile completeness</span>
+
+                <div class="er-progress">
+                    <span style="width:{{ score }}%"></span>
+                </div>
+
+                <small>
+                    {{ completed }} of {{ total }} checks complete
+                </small>
+
+            </div>
+
+            <!-- CHECKLIST -->
+            <div class="er-check-list">
+
+                {% for label, done, tip in checks %}
+
+                    <div class="er-check-item">
+
+                        <span class="er-check-symbol
+                            {% if done %}done{% else %}todo{% endif %}">
+
+                            {% if done %}
+                                ✓
+                            {% else %}
+                                ＋
+                            {% endif %}
+
+                        </span>
+
+                        <div>
+
+                            <strong>{{ label }}</strong>
+
+                            <small>
+                                {% if done %}
+                                    Added to this resume
+                                {% else %}
+                                    {{ tip }}
+                                {% endif %}
+                            </small>
+
+                        </div>
+
+                        <span class="er-check-status">
+
+                            {% if done %}
+                                Complete
+                            {% else %}
+                                To do
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="er-form-footer">
+
+                <a class="er-btn er-btn-soft"
+                   href="{% url 'resumes:builder_preview' resume.pk %}">
+                    Preview resume
+                </a>
+
+                <a class="er-btn er-btn-primary"
+                   href="{% url 'resumes:builder_edit' resume.pk %}">
+                    Edit missing details ↗
+                </a>
+
+            </div>
+
+        </section>
+
+        <p class="er-footnote">
+            Optional items such as portfolio, LinkedIn and certifications
+            should only be added when they apply to you.
+            A complete resume is not necessarily a better resume;
+            relevance and accuracy matter most.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

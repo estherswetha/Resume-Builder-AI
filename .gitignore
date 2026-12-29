@@ -11,3 +11,21 @@ media/
 staticfiles/
 .DS_Store
 resumes/views_backup.py
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database and uploaded files
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+

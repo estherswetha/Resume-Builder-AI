@@ -1,7 +1,12 @@
+﻿from django.core.validators import FileExtensionValidator
 
 from django.conf import settings
 from django.db import models
 
+
+# ============================================================
+# 1. EXISTING RESUME MODEL
+# ============================================================
 
 class Resume(models.Model):
 
@@ -50,6 +55,10 @@ class Resume(models.Model):
     def __str__(self):
         return f"{self.full_name} - {self.target_role}"
 
+
+# ============================================================
+# 2. EXISTING SMART RESUME BUILDER MODEL
+# ============================================================
 
 class BuilderResume(models.Model):
 
@@ -132,3 +141,83 @@ class BuilderResume(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.full_name}"
+
+
+# ============================================================
+# 3. AI INTERVIEW COACH - INTERVIEW HISTORY MODEL
+# ============================================================
+
+class InterviewPractice(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="interview_practices"
+    )
+
+    resume = models.ForeignKey(
+        "BuilderResume",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="interview_practices"
+    )
+
+    category = models.CharField(
+        max_length=40
+    )
+
+    question = models.TextField()
+
+    answer = models.TextField()
+
+    score = models.PositiveSmallIntegerField(
+        default=0
+    )
+
+    feedback = models.TextField(
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"{self.user} - {self.category} "
+            f"- {self.created_at:%Y-%m-%d}"
+        )
+
+
+class CareerCertificate(models.Model):
+    """A private certificate or credential saved by one account."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="career_certificates",
+    )
+    title = models.CharField(max_length=180)
+    issuer = models.CharField(max_length=180)
+    issue_date = models.DateField(null=True, blank=True)
+    expiry_date = models.DateField(null=True, blank=True)
+    credential_url = models.URLField(blank=True)
+    skills = models.CharField(max_length=500, blank=True)
+    attachment = models.FileField(
+        upload_to="career_certificates/%Y/%m/",
+        blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=["pdf", "png", "jpg", "jpeg"])],
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} - {self.issuer}"
+

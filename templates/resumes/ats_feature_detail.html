@@ -1,0 +1,397 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Main page */
+.ats-detail {
+    max-width: 1050px;
+    margin: 45px auto;
+    padding: 30px 25px 60px;
+    background: #fff9fd;
+    min-height: 80vh;
+}
+
+.ats-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.ats-header .eyebrow {
+    color: #bd76b9;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.ats-header h1 {
+    color: #583d72;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.ats-header p {
+    color: #8b7c99;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* Panels */
+.ats-panel {
+    background: #ffffff;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 20px rgba(143, 75, 175, 0.05);
+}
+
+.ats-panel h2 {
+    color: #583d72;
+    font-size: 23px;
+    margin: 0 0 20px;
+}
+
+.ats-panel h3 {
+    color: #654779;
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+
+/* Resume selection */
+.ats-detail label {
+    display: block;
+    color: #654779;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.ats-detail select {
+    width: 100%;
+    padding: 15px;
+    margin: 5px 0 20px;
+    border: 1px solid #dcc8eb;
+    border-radius: 12px;
+    background: #fffaff;
+    color: #57416d;
+    font-size: 15px;
+    outline: none;
+}
+
+.ats-detail select:focus {
+    border-color: #a966ce;
+    box-shadow: 0 0 0 3px rgba(169, 102, 206, 0.12);
+}
+
+.ats-button {
+    display: inline-block;
+    background: linear-gradient(110deg, #dc91c2, #9856ce);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.ats-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(152, 86, 206, 0.2);
+}
+
+/* Score */
+.ats-score-area {
+    text-align: center;
+    padding: 25px;
+    background: linear-gradient(135deg, #fff0fa, #f2eaff);
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.ats-score {
+    font-size: 48px;
+    font-weight: 900;
+    color: #9756c8;
+}
+
+.ats-score-label {
+    color: #78658b;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* Results */
+.ats-result-group {
+    border: 1px solid #efe3f5;
+    background: #fffaff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+.ats-result-item {
+    padding: 15px 5px;
+    border-bottom: 1px solid #eee5f4;
+}
+
+.ats-result-item:last-child {
+    border-bottom: none;
+}
+
+.ats-result-item strong {
+    color: #59436e;
+    font-size: 15px;
+}
+
+.ats-result-item p {
+    color: #877a91;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 7px 0 0 27px;
+}
+
+.ats-status {
+    font-weight: 900;
+    font-size: 17px;
+    margin-right: 9px;
+}
+
+.ats-good {
+    color: #21936a;
+}
+
+.ats-warning {
+    color: #c77b30;
+}
+
+.ats-empty {
+    padding: 20px;
+    background: #fff4fa;
+    border-radius: 12px;
+    color: #806d8d;
+    text-align: center;
+}
+
+.ats-note {
+    color: #8b7c99;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+/* Responsive */
+@media(max-width: 650px) {
+    .ats-detail {
+        padding: 25px 15px;
+    }
+
+    .ats-header h1 {
+        font-size: 27px;
+    }
+
+    .ats-panel {
+        padding: 20px;
+    }
+
+    .ats-score {
+        font-size: 38px;
+    }
+
+    .ats-button {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="ats-detail">
+
+    <!-- PAGE HEADING -->
+    <div class="ats-header">
+
+        <div class="eyebrow">
+            RESUMEGEN.AI / ATS ANALYSIS
+        </div>
+
+        <h1>{{ feature.title }}</h1>
+
+        <p>
+            {{ feature.description }}
+        </p>
+
+    </div>
+
+
+    <!-- RESUME SELECTION -->
+    <div class="ats-panel">
+
+        <h2>Select Your Resume</h2>
+
+        <p>
+            Choose one of your saved resumes to start
+            the selected ATS analysis.
+        </p>
+
+        {% if resumes %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="resume_id">
+                    Choose a saved resume
+                </label>
+
+                <select
+                    name="resume_id"
+                    id="resume_id"
+                    required
+                >
+
+                    <option value="">
+                        Select your resume
+                    </option>
+
+                    {% for resume in resumes %}
+
+                        <option
+                             value="{{ resume.pk }}"
+                    {% if selected_resume_id == resume.pk|stringformat:"s" %}
+                        selected
+                    {% endif %}
+>
+                        {{ resume.full_name|default:"Unnamed Candidate" }}
+    |
+                        {{ resume.target_role|default:"Target Role Not Added" }}
+    |
+                        {{ resume.title|default:"Untitled Resume" }}
+    |
+                        Updated: {{ resume.updated_at|date:"d M Y, h:i A" }}
+    |
+                         #{{ resume.pk }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button
+                    type="submit"
+                    class="ats-button"
+                >
+                    Analyze My Resume →
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="ats-empty">
+
+                <h3>No Saved Resume Found</h3>
+
+                <p>
+                    You have not created a resume yet.
+                    Please create and save a resume before
+                    starting ATS analysis.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ANALYSIS RESULTS -->
+    {% if result %}
+
+        <div class="ats-panel">
+
+            <h2>{{ result.title }}</h2>
+
+            {% if has_score %}
+
+                <div class="ats-score-area">
+
+                    <div class="ats-score">
+                        {{ result.score }}%
+                    </div>
+
+                    <div class="ats-score-label">
+                        Estimated content completeness
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- RESULT GROUPS -->
+            {% for group in result.groups %}
+
+                <div class="ats-result-group">
+
+                    <h3>
+                        {{ group.heading }}
+                    </h3>
+
+                    {% for item in group.items %}
+
+                        <div class="ats-result-item">
+
+                            {% if item.status %}
+
+                                <span class="ats-status ats-good">
+                                    ✓
+                                </span>
+
+                            {% else %}
+
+                                <span class="ats-status ats-warning">
+                                    !
+                                </span>
+
+                            {% endif %}
+
+                            <strong>
+                                {{ item.label }}
+                            </strong>
+
+                            <p>
+                                {{ item.detail }}
+                            </p>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>
+                            No results available for this check.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <p class="ats-note">
+                Note: This report provides rule-based resume
+                guidance. The compatibility score measures
+                content completeness and does not guarantee
+                that an employer's ATS will accept your resume.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

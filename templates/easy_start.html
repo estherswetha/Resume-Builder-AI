@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Easy Resume Studio | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'resumes/easy_resume.css' %}">
+
+<div class="er-page">
+    <div class="er-wrap">
+
+        <!-- WELCOME SECTION -->
+        <section class="er-welcome">
+            <div>
+                <span class="er-eyebrow">
+                    YOUR SIMPLE RESUME WORKSPACE
+                </span>
+
+                <h1>
+                    Build a better resume,
+                    <em>without the busywork.</em>
+                </h1>
+
+                <p>
+                    Start from scratch, import an existing resume,
+                    or tailor a copy to a job.
+                    Your saved resumes stay in one place.
+                </p>
+
+                <div class="er-actions">
+                    <a class="er-btn er-btn-primary"
+                       href="{% url 'resumes:easy_quick_create' %}">
+                        Create a resume <span>↗</span>
+                    </a>
+
+                    <a class="er-btn er-btn-soft"
+                       href="{% url 'resumes:easy_import_resume' %}">
+                        Upload existing resume
+                    </a>
+                </div>
+            </div>
+
+            <!-- DECORATIVE RESUME ILLUSTRATION -->
+            <div class="er-welcome-art" aria-hidden="true">
+                <div class="er-orbit er-orbit-a"></div>
+                <div class="er-orbit er-orbit-b"></div>
+
+                <div class="er-document">
+                    <div class="er-doc-head"></div>
+                    <i></i>
+                    <i></i>
+                    <i class="short"></i>
+                    <b>✓</b>
+                </div>
+
+                <div class="er-orb">✦</div>
+
+                <div class="er-float-chip">
+                    Resume progress <strong>Live</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="er-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- QUICK ACTIONS -->
+        <div class="er-section-title">
+            <div>
+                <span class="er-eyebrow">
+                    PICK UP WHERE YOU LEFT OFF
+                </span>
+
+                <h2>What would you like to do?</h2>
+            </div>
+
+            <span class="er-count">
+                {{ resume_count }} saved resume{{ resume_count|pluralize }}
+            </span>
+        </div>
+
+        <div class="er-action-grid">
+
+            <a class="er-action-card"
+               href="{% url 'resumes:easy_quick_create' %}">
+
+                <span class="er-action-icon">✦</span>
+
+                <strong>Quick Resume Builder</strong>
+
+                <p>
+                    Fill in your details and get a clean first draft
+                    with a suggested summary.
+                </p>
+
+                <span class="er-card-link">
+                    Start building ↗
+                </span>
+            </a>
+
+            <a class="er-action-card"
+               href="{% url 'resumes:easy_import_resume' %}">
+
+                <span class="er-action-icon">⇧</span>
+
+                <strong>Upload &amp; Auto-Fill</strong>
+
+                <p>
+                    Extract text from a PDF or DOCX and review
+                    the fields before saving.
+                </p>
+
+                <span class="er-card-link">
+                    Import a resume ↗
+                </span>
+            </a>
+
+            <a class="er-action-card"
+               href="{% url 'resumes:easy_job_tailor' %}">
+
+                <span class="er-action-icon">◎</span>
+
+                <strong>Tailor for a Job</strong>
+
+                <p>
+                    Compare a saved resume with a job description
+                    and create a separate targeted draft.
+                </p>
+
+                <span class="er-card-link">
+                    Match a job ↗
+                </span>
+            </a>
+
+        </div>
+
+        <!-- RESUME COMPLETION ASSISTANT -->
+        <div class="er-section-title er-resume-heading">
+
+            <div>
+                <span class="er-eyebrow">YOUR WORKSPACE</span>
+
+                <h2>Resume Completion Assistant</h2>
+
+                <p>
+                    See what's complete and what you may want
+                    to add next.
+                </p>
+            </div>
+
+            <a class="er-text-link"
+               href="{% url 'resumes:builder_history' %}">
+                Open full resume history ↗
+            </a>
+
+        </div>
+
+        {% for item in resume_readiness %}
+
+            <article class="er-resume-row">
+
+                <div class="er-resume-main">
+
+                    <span class="er-resume-mark">R</span>
+
+                    <div>
+                        <strong>
+                            {{ item.resume.title|default:item.resume.full_name }}
+                        </strong>
+
+                        <small>
+                            {{ item.resume.target_role|default:"Target role not set" }}
+                            · Updated {{ item.resume.updated_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="er-progress-wrap">
+
+                    <div class="er-progress-meta">
+                        <span>Profile completeness</span>
+                        <strong>{{ item.score }}%</strong>
+                    </div>
+
+                    <div class="er-progress">
+                        <span style="width:{{ item.score }}%"></span>
+                    </div>
+
+                </div>
+
+                <div class="er-row-actions">
+
+                    <a href="{% url 'resumes:builder_edit' item.resume.pk %}">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'resumes:easy_resume_completion' item.resume.pk %}">
+                        Improve
+                    </a>
+
+                    <a href="{% url 'resumes:builder_preview' item.resume.pk %}">
+                        Preview
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="er-empty">
+
+                <div>✧</div>
+
+                <h3>Your resume workspace is ready</h3>
+
+                <p>
+                    Create your first resume or import one you already have.
+                    We'll guide you through the next steps.
+                </p>
+
+                <a class="er-btn er-btn-primary"
+                   href="{% url 'resumes:easy_quick_create' %}">
+                    Create your first resume ↗
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+        <p class="er-footnote">
+            Your resume content is not submitted to employers automatically.
+            Review every suggestion and confirm that it accurately represents you.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% block title %}Smart Skill Enhancer | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<style>
+.skill-page {
+    min-height: 85vh;
+    padding: 55px 5%;
+    background: #faf5ff;
+}
+
+.skill-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.skill-eyebrow {
+    color: #bd76b9;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.skill-heading h1 {
+    color: #513b70;
+    font-size: 40px;
+    margin: 18px 0;
+    font-weight: 800;
+}
+
+.skill-heading p {
+    color: #8c7e9b;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.skill-content {
+    max-width: 1250px;
+    margin: auto;
+}
+
+.skill-content h2 {
+    color: #513b70;
+    font-size: 25px;
+    margin-bottom: 28px;
+}
+
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.skill-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 195px;
+    padding: 27px;
+    background: #fff;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.skill-card:hover {
+    transform: translateY(-7px);
+    border-color: #bd83d7;
+    box-shadow: 0 12px 30px rgba(143, 75, 175, 0.15);
+    background: #fffaff;
+}
+
+.skill-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8e4f4, #eee1ff);
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+.skill-card h3 {
+    color: #563c70;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.skill-card p {
+    color: #8b7e96;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.skill-action {
+    color: #a04dc2;
+    font-weight: 800;
+    margin-top: auto;
+}
+
+.skill-card:hover .skill-action {
+    color: #7132a5;
+}
+
+.skill-bottom {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.skill-button {
+    display: inline-block;
+    padding: 16px 32px;
+    border-radius: 35px;
+    background: linear-gradient(110deg, #dc91c2, #9856ce);
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.skill-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(152, 86, 206, 0.2);
+}
+
+@media (max-width: 700px) {
+    .skill-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .skill-heading h1 {
+        font-size: 30px;
+    }
+
+    .skill-card {
+        padding: 23px;
+    }
+}
+</style>
+
+<section class="skill-page">
+
+    <div class="skill-heading">
+
+        <div class="skill-eyebrow">
+            {{ feature.number|default:"04 / IMPROVE" }}
+        </div>
+
+        <h1>Smart Skill Enhancer</h1>
+
+        <p>
+            Improve your project descriptions, grammar,
+            technical skills and professional statements.
+        </p>
+
+    </div>
+
+    <div class="skill-content">
+
+        <h2>Explore Your Features</h2>
+
+        <div class="skill-grid">
+
+            <!-- FEATURE 1 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'rewrite-project' %}">
+
+                <div class="skill-icon">📝</div>
+
+                <h3>Rewrite Project Descriptions</h3>
+
+                <p>
+                    Organize project details into clear,
+                    professional resume bullet points.
+                </p>
+
+                <span class="skill-action">
+                    Rewrite project →
+                </span>
+
+            </a>
+
+            <!-- FEATURE 2 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'improve-grammar' %}">
+
+                <div class="skill-icon">✍️</div>
+
+                <h3>Improve Grammar</h3>
+
+                <p>
+                    Clean up common spelling mistakes,
+                    punctuation and sentence formatting.
+                </p>
+
+                <span class="skill-action">
+                    Improve grammar →
+                </span>
+
+            </a>
+
+            <!-- FEATURE 3 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'suggest-technical-skills' %}">
+
+                <div class="skill-icon">💻</div>
+
+                <h3>Suggest Technical Skills</h3>
+
+                <p>
+                    Discover technical skills related to
+                    your target role and supplied content.
+                </p>
+
+                <span class="skill-action">
+                    Discover skills →
+                </span>
+
+            </a>
+
+            <!-- FEATURE 4 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'achievement-statements' %}">
+
+                <div class="skill-icon">🏆</div>
+
+                <h3>Generate Achievement Statements</h3>
+
+                <p>
+                    Organize your responsibilities into
+                    concise professional statements.
+                </p>
+
+                <span class="skill-action">
+                    Create statements →
+                </span>
+
+            </a>
+
+            <!-- FEATURE 5 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'improve-action-verbs' %}">
+
+                <div class="skill-icon">🚀</div>
+
+                <h3>Improve Action Verbs</h3>
+
+                <p>
+                    Replace selected weak sentence openings
+                    with stronger professional action verbs.
+                </p>
+
+                <span class="skill-action">
+                    Improve verbs →
+                </span>
+
+            </a>
+
+            <!-- FEATURE 6 -->
+            <a class="skill-card"
+               href="{% url 'resumes:skill_enhancer_feature_action' 'compare-content' %}">
+
+                <div class="skill-icon">⚖️</div>
+
+                <h3>Compare Original and Improved Content</h3>
+
+                <p>
+                    View your original resume content
+                    alongside the cleaned-up version.
+                </p>
+
+                <span class="skill-action">
+                    Compare content →
+                </span>
+
+            </a>
+
+        </div>
+
+        <div class="skill-bottom">
+
+            <a href="{% url 'resumes:builder_create' %}"
+               class="skill-button">
+                Create or Update My Resume ↗
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

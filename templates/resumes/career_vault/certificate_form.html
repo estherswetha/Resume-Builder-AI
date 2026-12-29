@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Manager | ResumeGen.AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f4fc;
+            color: #33264a;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(60, 40, 90, .08);
+        }
+
+        h1 { color: #63438d; }
+
+        label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dcd2e8;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        textarea { min-height: 100px; resize: vertical; }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #6d4b9c;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back { background: #88799b; }
+
+        .error {
+            background: #ffe9e9;
+            color: #a32626;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .hint {
+            color: #81768e;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        {% if certificate %}
+            Edit Certificate
+        {% else %}
+            Add New Certificate
+        {% endif %}
+    </h1>
+
+    <p>Save your professional certificates and credential details.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="error">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% for error in errors %}
+        <div class="error">{{ error }}</div>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="certificate_name">Certificate Name *</label>
+        <input type="text"
+               id="certificate_name"
+               name="certificate_name"
+               value="{{ data.certificate_name|default:'' }}"
+               placeholder="Example: Python Programming"
+               required>
+
+        <label for="issuer">Issuing Organization *</label>
+        <input type="text"
+               id="issuer"
+               name="issuer"
+               value="{{ data.issuer|default:'' }}"
+               placeholder="Example: Coursera"
+               required>
+
+        <label for="credential_id">Credential ID</label>
+        <input type="text"
+               id="credential_id"
+               name="credential_id"
+               value="{{ data.credential_id|default:'' }}"
+               placeholder="Enter credential ID">
+
+        <label for="credential_url">Credential URL</label>
+        <input type="url"
+               id="credential_url"
+               name="credential_url"
+               value="{{ data.credential_url|default:'' }}"
+               placeholder="https://example.com/credential">
+
+        <label for="issue_date">Issue Date</label>
+        <input type="date"
+               id="issue_date"
+               name="issue_date"
+               value="{{ data.issue_date|date:'Y-m-d' }}">
+
+        <label for="expiry_date">Expiry Date</label>
+        <input type="date"
+               id="expiry_date"
+               name="expiry_date"
+               value="{{ data.expiry_date|date:'Y-m-d' }}">
+
+        <p class="hint">Leave expiry date empty if your certificate does not expire.</p>
+
+        <label for="notes">Additional Notes</label>
+        <textarea id="notes"
+                  name="notes"
+                  placeholder="Enter additional certificate details">{{ data.notes|default:'' }}</textarea>
+
+        <button type="submit">Save Certificate</button>
+
+        <a href="{% url 'resumes:career_vault_dashboard' %}" class="back">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tailor Resume to a Job | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'resumes/easy_resume.css' %}">
+
+<div class="er-page">
+    <div class="er-wrap er-narrow">
+
+        <!-- PAGE HEADER -->
+        <div class="er-page-head">
+
+            <a class="er-back"
+               href="{% url 'resumes:easy_start' %}">
+                ← Easy Resume Studio
+            </a>
+
+            <span class="er-eyebrow">
+                JOB DESCRIPTION WORKSPACE
+            </span>
+
+            <h1>Make a job-specific copy.</h1>
+
+            <p>
+                Compare a saved resume with a job description.
+                We identify keyword overlap to help you review your fit.
+                This is not a certified ATS score.
+            </p>
+
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="er-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- JOB TAILOR FORM -->
+        <section class="er-form-card">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <!-- SELECT SAVED RESUME -->
+                <div class="er-field">
+
+                    <label for="resume_id">
+                        Choose your saved resume *
+                    </label>
+
+                    <select name="resume_id"
+                            id="resume_id"
+                            required>
+
+                        <option value="">
+                            Select a resume
+                        </option>
+
+                        {% for resume in resumes %}
+
+                            <option
+                                value="{{ resume.pk }}"
+                                {% if selected_resume_id == resume.pk|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ resume.title|default:resume.full_name }}
+                                — {{ resume.target_role|default:"No target role" }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- TARGET ROLE -->
+                <div class="er-field">
+
+                    <label for="target_role">
+                        Target job title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="target_role"
+                        name="target_role"
+                        value="{{ target_role }}"
+                        placeholder="e.g. Junior Python Developer"
+                    >
+
+                </div>
+
+                <!-- JOB DESCRIPTION -->
+                <div class="er-field">
+
+                    <label for="job_description">
+                        Paste the job description *
+                    </label>
+
+                    <textarea
+                        id="job_description"
+                        name="job_description"
+                        rows="12"
+                        maxlength="20000"
+                        required
+                        placeholder="Paste the responsibilities, requirements and skills from the job posting..."
+                    >{{ job_description }}</textarea>
+
+                    <small>
+                        Maximum 20,000 characters.
+                        Only use a job description you are permitted to use.
+                    </small>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="er-form-footer">
+
+                    <button class="er-btn er-btn-soft"
+                            type="submit">
+                        Analyze keyword overlap
+                    </button>
+
+                    <button class="er-btn er-btn-primary"
+                            type="submit"
+                            name="create_version"
+                            value="yes">
+                        Analyze &amp; create a separate draft ↗
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- ANALYSIS RESULTS -->
+        {% if result %}
+
+            <section class="er-form-card er-results-card">
+
+                <span class="er-eyebrow">
+                    KEYWORD OVERLAP ESTIMATE
+                </span>
+
+                <div class="er-coverage">
+
+                    <strong>{{ result.coverage }}%</strong>
+
+                    <span>
+                        of selected job-description keywords also
+                        appear in your saved resume text
+                    </span>
+
+                </div>
+
+                <div class="er-result-columns">
+
+                    <!-- MATCHED KEYWORDS -->
+                    <div>
+
+                        <h3>Found in your resume</h3>
+
+                        {% for word in result.matched %}
+
+                            <span class="er-keyword matched">
+                                {{ word }}
+                            </span>
+
+                        {% empty %}
+
+                            <p>No overlapping keywords found.</p>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- MISSING KEYWORDS -->
+                    <div>
+
+                        <h3>Not found in your resume</h3>
+
+                        {% for word in result.missing %}
+
+                            <span class="er-keyword missing">
+                                {{ word }}
+                            </span>
+
+                        {% empty %}
+
+                            <p>
+                                No missing keywords from this small
+                                keyword list.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <p class="er-footnote">
+                    A missing keyword does not mean you lack the skill.
+                    Add it only if it accurately describes your experience.
+                    Keyword overlap does not predict employer decisions.
+                </p>
+
+            </section>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

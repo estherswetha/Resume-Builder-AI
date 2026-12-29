@@ -1,0 +1,507 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ feature.title }} | ResumeGen.AI{% endblock %}
+
+{% block content %}
+
+<style>
+.se-detail {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 30px 24px 60px;
+    background: #fff9fd;
+    min-height: 80vh;
+}
+
+.se-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.se-eyebrow {
+    color: #bd76b9;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.se-heading h1 {
+    color: #583d72;
+    font-size: 34px;
+    margin: 16px 0;
+}
+
+.se-heading p {
+    color: #8b7c99;
+    line-height: 1.7;
+}
+
+.se-panel {
+    background: white;
+    border: 1px solid #eadcf5;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 20px rgba(143, 75, 175, 0.05);
+}
+
+.se-panel h2 {
+    color: #583d72;
+    margin-bottom: 18px;
+}
+
+.se-panel h3 {
+    color: #654779;
+}
+
+.se-detail label {
+    display: block;
+    color: #654779;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+
+.se-detail select,
+.se-detail textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #dcc8eb;
+    border-radius: 12px;
+    background: #fffaff;
+    color: #57416d;
+    font: inherit;
+}
+
+.se-detail select:focus,
+.se-detail textarea:focus {
+    outline: none;
+    border-color: #a966ce;
+    box-shadow: 0 0 0 3px rgba(169, 102, 206, 0.12);
+}
+
+.se-detail textarea {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.se-button {
+    display: inline-block;
+    background: linear-gradient(110deg, #dc91c2, #9856ce);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 22px;
+    transition: 0.3s ease;
+}
+
+.se-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(152, 86, 206, 0.2);
+}
+
+.se-secondary {
+    background: white;
+    color: #9253b8;
+    border: 1px solid #d9b9e8;
+    margin-left: 8px;
+}
+
+.se-output {
+    min-height: 180px;
+    white-space: pre-wrap;
+}
+
+.se-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.se-compare-box {
+    border: 1px solid #eadcf5;
+    background: #fffaff;
+    border-radius: 15px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.se-compare-box h3 {
+    color: #654779;
+    margin-top: 0;
+}
+
+.se-compare-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #786b83;
+    line-height: 1.8;
+}
+
+.se-suggestions {
+    list-style: none;
+    padding: 0;
+}
+
+.se-suggestions li {
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+    background: #fff3fb;
+    color: #624773;
+}
+
+.se-note {
+    color: #8b7c99;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+.se-empty {
+    padding: 22px;
+    background: #fff4fa;
+    border-radius: 12px;
+    color: #806d8d;
+    text-align: center;
+}
+
+.se-back {
+    display: inline-block;
+    margin-top: 22px;
+    color: #9856ce;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .se-heading h1 {
+        font-size: 27px;
+    }
+
+    .se-panel {
+        padding: 20px;
+    }
+
+    .se-compare-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .se-button {
+        width: 100%;
+        box-sizing: border-box;
+        margin-left: 0;
+    }
+}
+</style>
+
+
+<div class="se-detail">
+
+    <!-- PAGE HEADING -->
+
+    <div class="se-heading">
+
+        <div class="se-eyebrow">
+            RESUMEGEN.AI / SKILL ENHANCER
+        </div>
+
+        <h1>{{ feature.title }}</h1>
+
+        <p>{{ feature.description }}</p>
+
+    </div>
+
+
+    <!-- INPUT FORM -->
+
+    <div class="se-panel">
+
+        <h2>Select Your Resume</h2>
+
+        {% if resumes %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="process">
+
+                <label for="resume_id">
+                    Choose a saved resume
+                </label>
+
+                <select name="resume_id"
+                        id="resume_id"
+                        required>
+
+                    <option value="">
+                        Select your resume
+                    </option>
+
+                    {% for resume in resumes %}
+
+                        <option
+                            value="{{ resume.pk }}"
+                            {% if selected_resume_id == resume.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ resume.full_name|default:"Unnamed Candidate" }}
+                            |
+                            {{ resume.target_role|default:"Role not added" }}
+                            |
+                            {{ resume.title|default:"Untitled Resume" }}
+                            |
+                            Resume #{{ resume.pk }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <label for="source_text">
+                    {{ feature.input_label }}
+                </label>
+
+                <textarea
+                    name="source_text"
+                    id="source_text"
+                    maxlength="15000"
+                    placeholder="{{ feature.placeholder }}"
+                >{{ source_text }}</textarea>
+
+                <p class="se-note">
+                    Select a resume and enter the content you want
+                    to improve. For project and experience features,
+                    the system can also use the corresponding saved
+                    resume section when the input box is empty.
+                </p>
+
+                <button type="submit" class="se-button">
+                    Process My Content →
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="se-empty">
+
+                <h3>No Saved Resume Found</h3>
+
+                <p>
+                    Create and save a resume before using
+                    Smart Skill Enhancer.
+                </p>
+
+                <a href="{% url 'resumes:builder_create' %}"
+                   class="se-back">
+                    Create a Resume →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ENHANCEMENT RESULTS -->
+
+    {% if result %}
+
+        <div class="se-panel">
+
+            <h2>Enhancement Results</h2>
+
+            {% if result.comparison %}
+
+                <div class="se-compare-grid">
+
+                    <div class="se-compare-box">
+
+                        <h3>Original Content</h3>
+
+                        <div class="se-compare-text">{{ result.original_text }}</div>
+
+                    </div>
+
+                    <div class="se-compare-box">
+
+                        <h3>Improved Content</h3>
+
+                        <div class="se-compare-text">{{ result.improved_text }}</div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <label for="improved_output">
+
+                    {% if feature_slug == "suggest-technical-skills" %}
+                        Suggested Technical Skills
+                    {% else %}
+                        Improved Content
+                    {% endif %}
+
+                </label>
+
+                <textarea
+                    id="improved_output"
+                    class="se-output"
+                    readonly
+                >{{ result.improved_text }}</textarea>
+
+                <button
+                    type="button"
+                    class="se-button se-secondary"
+                    onclick="copyEnhancedText()"
+                >
+                    Copy Result
+                </button>
+
+            {% endif %}
+
+
+            <!-- TECHNICAL SKILL SUGGESTIONS -->
+
+            {% if result.suggestions %}
+
+                <h3 style="margin-top:25px;">
+                    Suggested Skills
+                </h3>
+
+                <ul class="se-suggestions">
+
+                    {% for item in result.suggestions %}
+
+                        <li>{{ item }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <p class="se-note">
+                    Suggestions are based on a local technology
+                    catalogue. Add a skill to your resume only
+                    if you genuinely possess it.
+                </p>
+
+            {% endif %}
+
+
+            <!-- SAVE IMPROVED CONTENT -->
+
+            {% if save_allowed %}
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="action"
+                           value="save">
+
+                    <input type="hidden"
+                           name="resume_id"
+                           value="{{ selected_resume_id }}">
+
+                    <input type="hidden"
+                           name="improved_text"
+                           value="{{ result.improved_text }}">
+
+                    <label for="save_to">
+                        Save improved content to
+                    </label>
+
+                    <select name="save_to"
+                            id="save_to"
+                            required>
+
+                        <option value="projects">
+                            Projects
+                        </option>
+
+                        <option value="experience">
+                            Experience
+                        </option>
+
+                        <option value="professional_summary">
+                            Professional Summary
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="se-button">
+                        Save to My Resume →
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <p class="se-note">
+                Review every result before saving it. This local
+                text processor does not verify facts or invent
+                qualifications, work experience or achievements.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <a href="{% url 'resumes:career_tool_detail' 'skill-enhancer' %}"
+       class="se-back">
+        ← Back to Smart Skill Enhancer
+    </a>
+
+</div>
+
+
+<script>
+function copyEnhancedText() {
+
+    const output = document.getElementById("improved_output");
+
+    if (!output) {
+        return;
+    }
+
+    output.select();
+    output.setSelectionRange(0, output.value.length);
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        navigator.clipboard.writeText(output.value)
+            .then(function () {
+                alert("Result copied successfully!");
+            })
+            .catch(function () {
+                document.execCommand("copy");
+                alert("Result copied.");
+            });
+
+    } else {
+
+        document.execCommand("copy");
+        alert("Result copied.");
+
+    }
+}
+</script>
+
+{% endblock %}

@@ -3,9 +3,9 @@ from django import forms
 from .models import Resume, BuilderResume
 
 
-# ==========================================================
-# 1. EXISTING AI RESUME GENERATOR FORM
-# ==========================================================
+# ============================================================
+# 1. EXISTING RESUME GENERATOR FORM
+# ============================================================
 
 class ResumeForm(forms.ModelForm):
 
@@ -28,56 +28,71 @@ class ResumeForm(forms.ModelForm):
 
         widgets = {
             "full_name": forms.TextInput(attrs={
+                "class": "form-control",
                 "placeholder": "Enter your full name",
             }),
+
             "email": forms.EmailInput(attrs={
-                "placeholder": "Enter your email address",
+                "class": "form-control",
+                "placeholder": "Enter your email",
             }),
+
             "phone": forms.TextInput(attrs={
-                "placeholder": "+91 9876543210",
+                "class": "form-control",
+                "placeholder": "Enter your phone number",
             }),
+
             "location": forms.TextInput(attrs={
-                "placeholder": "City, Country",
+                "class": "form-control",
+                "placeholder": "Enter your location",
             }),
-            "target_role": forms.Select(),
+
+            "target_role": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter your target job role",
+            }),
+
             "education": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 4,
-                "placeholder": "Degree, college, graduation year, marks...",
+                "placeholder": "Enter your education details",
             }),
+
             "skills": forms.Textarea(attrs={
-                "rows": 3,
-                "placeholder": "Python, Django, SQL, HTML, CSS...",
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Enter your technical and soft skills",
             }),
+
             "experience": forms.Textarea(attrs={
-                "rows": 4,
-                "placeholder": "Company, role, duration, responsibilities...",
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Enter your work experience",
             }),
+
             "projects": forms.Textarea(attrs={
-                "rows": 4,
-                "placeholder": "Project name, technologies and description...",
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Describe your projects",
             }),
+
             "certifications": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 3,
-                "placeholder": "Certification name and organization...",
+                "placeholder": "Enter your certifications",
             }),
+
             "professional_summary": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 4,
-                "placeholder": "Enter your professional summary...",
+                "placeholder": "Enter your professional summary",
             }),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
-        for field in self.fields.values():
-            field.widget.attrs.update({
-                "class": "form-control"
-            })
-
-
-# ==========================================================
+# ============================================================
 # 2. SMART RESUME BUILDER FORM
-# ==========================================================
+# ============================================================
 
 class BuilderResumeForm(forms.ModelForm):
 
@@ -106,110 +121,93 @@ class BuilderResumeForm(forms.ModelForm):
 
         widgets = {
             "title": forms.TextInput(attrs={
-                "placeholder": "My Professional Resume",
+                "class": "form-control",
+                "placeholder": "Example: Python Developer Resume",
             }),
-            "career_level": forms.Select(),
+
+            "career_level": forms.Select(attrs={
+                "class": "form-control",
+            }),
+
             "full_name": forms.TextInput(attrs={
+                "class": "form-control",
                 "placeholder": "Enter your full name",
             }),
+
             "email": forms.EmailInput(attrs={
+                "class": "form-control",
                 "placeholder": "Enter your email address",
             }),
+
             "phone": forms.TextInput(attrs={
-                "placeholder": "+91 9876543210",
+                "class": "form-control",
+                "placeholder": "Enter your phone number",
             }),
+
             "location": forms.TextInput(attrs={
-                "placeholder": "Chennai, India",
+                "class": "form-control",
+                "placeholder": "City, Country",
             }),
+
             "linkedin": forms.URLInput(attrs={
+                "class": "form-control",
                 "placeholder": "https://linkedin.com/in/your-profile",
             }),
+
             "portfolio": forms.URLInput(attrs={
-                "placeholder": "https://yourportfolio.com",
+                "class": "form-control",
+                "placeholder": "https://your-portfolio.com",
             }),
+
             "github": forms.URLInput(attrs={
-                "placeholder": "https://github.com/yourusername",
+                "class": "form-control",
+                "placeholder": "https://github.com/your-username",
             }),
+
             "target_role": forms.TextInput(attrs={
-                "placeholder": "Python Developer",
+                "class": "form-control",
+                "placeholder": "Example: Python Developer",
             }),
+
             "professional_summary": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 4,
-                "placeholder": "Write your professional summary...",
+                "placeholder": "Write your professional summary",
             }),
+
             "education": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 4,
-                "placeholder": "Degree | College | Year | CGPA",
+                "placeholder": "Enter your education details",
             }),
+
             "experience": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 5,
-                "placeholder": "Company | Job title | Dates | Responsibilities",
+                "placeholder": "Enter your work experience",
             }),
+
             "skills": forms.Textarea(attrs={
-                "rows": 3,
-                "placeholder": "Python, Django, HTML, CSS, SQL...",
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Python, SQL, Django, HTML, CSS...",
             }),
+
             "projects": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 5,
-                "placeholder": "Project name | Technologies | Your contribution",
+                "placeholder": "Describe your projects and contributions",
             }),
+
             "certifications": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 3,
-                "placeholder": "Certification name | Issuing organization",
+                "placeholder": "Enter your certifications",
             }),
+
             "job_description": forms.Textarea(attrs={
+                "class": "form-control",
                 "rows": 5,
-                "placeholder": "Paste the target job description for ATS analysis...",
+                "placeholder": "Paste the target job description for ATS analysis",
             }),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        for field in self.fields.values():
-            field.widget.attrs.update({
-                "class": "form-control"
-            })
-
-        required_fields = [
-            "full_name",
-            "email",
-            "target_role",
-            "education",
-            "skills",
-        ]
-
-        for field_name in required_fields:
-            self.fields[field_name].required = True
-
-        optional_fields = [
-            "title",
-            "career_level",
-            "phone",
-            "location",
-            "linkedin",
-            "portfolio",
-            "github",
-            "professional_summary",
-            "experience",
-            "projects",
-            "certifications",
-            "job_description",
-        ]
-
-        for field_name in optional_fields:
-            self.fields[field_name].required = False
-
-    def clean_email(self):
-        email = self.cleaned_data.get("email", "").strip()
-        return email.lower()
-
-    def clean_full_name(self):
-        full_name = self.cleaned_data.get("full_name", "").strip()
-
-        if not full_name:
-            raise forms.ValidationError(
-                "Please enter your full name."
-            )
-
-        return full_name

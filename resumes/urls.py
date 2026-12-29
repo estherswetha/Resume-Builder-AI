@@ -1,12 +1,16 @@
-from django.urls import path
+﻿from django.urls import path
+
 from . import views
+from . import career_vault_views
+from . import easy_resume_views
 
 app_name = "resumes"
+
 
 urlpatterns = [
 
     # =================================================
-    # EXISTING RESUME GENERATOR
+    # 1. EXISTING RESUME GENERATOR
     # =================================================
 
     path(
@@ -27,8 +31,9 @@ urlpatterns = [
         name="resume_history",
     ),
 
+
     # =================================================
-    # EXISTING SMART RESUME BUILDER
+    # 2. SMART RESUME BUILDER
     # =================================================
 
     path(
@@ -79,8 +84,9 @@ urlpatterns = [
         name="builder_download",
     ),
 
+
     # =================================================
-    # AI RESUME ARCHITECT WORKSPACE
+    # 3. AI RESUME ARCHITECT
     # =================================================
 
     path(
@@ -138,22 +144,33 @@ urlpatterns = [
         name="architect_download",
     ),
 
+
     # =================================================
-    # SIX HOMEPAGE FEATURE LINKS
+    # 4. ATS INTELLIGENCE
     # =================================================
 
     path(
-        "career-tools/<slug:feature_slug>/",
-        views.feature_detail,
-        name="career_tool_detail",
+        "career-tools/ats/<slug:feature>/",
+        views.ats_feature_action,
+        name="ats_feature_action",
     ),
 
-    # Other feature pages
     path(
         "ats-intelligence/",
         views.feature_detail,
         {"feature_slug": "ats-intelligence"},
         name="ats_intelligence",
+    ),
+
+
+    # =================================================
+    # 5. JOB MATCH AI
+    # =================================================
+
+    path(
+        "career-tools/job-match/<slug:feature>/",
+        views.job_match_feature_action,
+        name="job_match_feature_action",
     ),
 
     path(
@@ -163,11 +180,33 @@ urlpatterns = [
         name="job_match",
     ),
 
+
+    # =================================================
+    # 6. SMART SKILL ENHANCER
+    # =================================================
+
+    path(
+        "career-tools/skill-enhancer/<slug:feature>/",
+        views.skill_enhancer_feature_action,
+        name="skill_enhancer_feature_action",
+    ),
+
     path(
         "skill-enhancer/",
         views.feature_detail,
         {"feature_slug": "skill-enhancer"},
         name="skill_enhancer",
+    ),
+
+
+    # =================================================
+    # 7. AI INTERVIEW COACH
+    # =================================================
+
+    path(
+        "career-tools/interview-coach/<slug:feature>/",
+        views.interview_coach_feature_action,
+        name="interview_coach_feature_action",
     ),
 
     path(
@@ -177,10 +216,103 @@ urlpatterns = [
         name="interview_coach",
     ),
 
+
+    # =================================================
+    # 8. CAREER VAULT DASHBOARD
+    # =================================================
+
+    path(
+        "career-tools/career-vault/",
+        career_vault_views.dashboard,
+        name="career_vault_dashboard",
+    ),
+
     path(
         "career-vault/",
-        views.feature_detail,
-        {"feature_slug": "career-vault"},
+        career_vault_views.dashboard,
         name="career_vault",
     ),
+
+
+    # =================================================
+    # 9. CAREER VAULT CERTIFICATE MANAGEMENT
+    # =================================================
+
+    path(
+        "career-vault/certificates/add/",
+        career_vault_views.certificate_form,
+        name="career_certificate_add",
+    ),
+
+    path(
+        "career-vault/certificates/<int:pk>/edit/",
+        career_vault_views.certificate_form,
+        name="career_certificate_edit",
+    ),
+
+    path(
+        "career-vault/certificates/<int:pk>/delete/",
+        career_vault_views.delete_certificate,
+        name="career_certificate_delete",
+    ),
+
+
+    # =================================================
+    # 10. CAREER VAULT PROFILE LINKS
+    # =================================================
+
+    path(
+        "career-vault/profile-links/",
+        career_vault_views.profile_links,
+        name="career_profile_links",
+    ),
+
+
+    # =================================================
+    # 11. CAREER READINESS PASSPORT
+    # =================================================
+
+    path(
+        "career-vault/passport/",
+        career_vault_views.readiness_passport,
+        name="career_readiness_passport",
+    ),
+
+
+    # =================================================
+    # 12. GENERIC CAREER FEATURE ROUTE
+    # Keep this at the bottom.
+    # =================================================
+
+    path(
+        "career-tools/<slug:feature_slug>/",
+        views.feature_detail,
+        name="career_tool_detail",
+    ),
+    path(
+        "easy-start/",
+        easy_resume_views.easy_start, 
+        name="easy_start"
+        ),
+    path(
+        "easy-start/quick-create/", 
+        easy_resume_views.quick_create, 
+        name="easy_quick_create"
+        ),
+    path(
+        "easy-start/import/", 
+        easy_resume_views.import_resume, 
+        name="easy_import_resume"
+        ),
+    path(
+        "easy-start/job-tailor/", 
+        easy_resume_views.job_tailor, 
+        name="easy_job_tailor"
+        ),
+    path(
+    "easy-start/resume/<int:pk>/completion/",
+    easy_resume_views.resume_completion,
+    name="easy_resume_completion",
+),
+
 ]

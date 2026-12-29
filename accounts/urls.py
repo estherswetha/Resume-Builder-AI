@@ -2,7 +2,7 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView
 from .views import register_view
-
+from django.contrib.auth.views import LogoutView
 
 class RememberMeLoginView(LoginView):
 
@@ -35,5 +35,10 @@ urlpatterns = [
         "register/",
         register_view,
         name="register"
+    ),
+    path(
+    "logout/",
+    LogoutView.as_view(next_page="home"),
+    name="logout",
     ),
 ]

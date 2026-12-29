@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}{{ feature.title }} | ResumeGen.AI{% endblock %}
+
+{% block content %}
+<style>
+.ia-page{max-width:1050px;margin:35px auto;padding:25px 22px 60px;background:#fff9fd;min-height:80vh}
+.ia-head{text-align:center;margin-bottom:28px}.ia-eyebrow{color:#bd76b9;font-size:12px;font-weight:800;letter-spacing:2px}
+.ia-head h1{color:#583d72;font-size:32px;margin:13px 0}.ia-head p{color:#887a96;line-height:1.7}
+.ia-panel{background:#fff;border:1px solid #eadcf5;border-radius:19px;padding:25px;margin-bottom:20px;box-shadow:0 6px 20px rgba(143,75,175,.04)}
+.ia-panel h2,.ia-panel h3{color:#583d72}.ia-page label{display:block;color:#654779;font-weight:700;margin:15px 0 8px}
+.ia-page select,.ia-page textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #dcc8eb;border-radius:12px;background:#fffaff;color:#57416d;font:inherit}
+.ia-page textarea{min-height:165px;resize:vertical;line-height:1.65}.ia-page select:focus,.ia-page textarea:focus{outline:none;border-color:#a966ce;box-shadow:0 0 0 3px rgba(169,102,206,.12)}
+.ia-btn{display:inline-block;border:0;border-radius:28px;padding:13px 22px;background:linear-gradient(110deg,#dc91c2,#9856ce);color:#fff;font-weight:800;cursor:pointer;margin:12px 8px 0 0;text-decoration:none}
+.ia-btn.alt{background:#fff;color:#9253b8;border:1px solid #d9b9e8}.ia-meta{font-size:12px;color:#8a7b96}.ia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ia-stat{background:#fffaff;border:1px solid #efe4f5;border-radius:13px;padding:15px}.ia-stat strong{display:block;color:#9655c1;font-size:22px}.ia-stat span{color:#887a96;font-size:12px}
+.ia-question{font-size:22px;line-height:1.5;color:#55396d;font-weight:800;background:#fffaff;border:1px solid #eadcf5;padding:22px;border-radius:15px;margin:16px 0}
+.ia-progress{height:9px;background:#eee3f5;border-radius:20px;overflow:hidden}.ia-progress span{display:block;height:100%;background:linear-gradient(90deg,#dc91c2,#9856ce)}
+.ia-score{font-size:43px;font-weight:900;color:#9856ce}.ia-result{text-align:center;background:linear-gradient(135deg,#fff0fa,#f2eaff);padding:20px;border-radius:15px}
+.ia-list{padding-left:22px;color:#756680;line-height:1.8}.ia-history{border:1px solid #efe3f5;background:#fffaff;border-radius:14px;padding:17px;margin:12px 0}.ia-history p{white-space:pre-wrap;color:#756680;line-height:1.6}
+.ia-chip{display:inline-block;padding:6px 10px;margin:3px;border-radius:20px;background:#f4e9fb;color:#80509e;font-size:12px;font-weight:700}
+.ia-note{font-size:12px;color:#8a7b96;line-height:1.7}.ia-back{display:inline-block;margin-top:18px;color:#9856ce;text-decoration:none;font-weight:800}
+@media(max-width:700px){.ia-grid{grid-template-columns:1fr}.ia-head h1{font-size:27px}.ia-panel{padding:18px}.ia-btn{width:100%;text-align:center;box-sizing:border-box}}
+
+.ia-status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:20px;background:#f5effa;color:#76528d;font-size:12px;font-weight:700;margin-top:10px}
+.ia-voice-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ia-voice-tools .ia-btn{margin:0}
+.ia-voice-tools select{width:auto;min-width:145px;padding:10px 12px}
+.ia-voice-status{padding:10px 13px;border-radius:10px;background:#f8f2fb;color:#76528d;font-size:13px;line-height:1.55}
+.ia-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ia-flow-step{padding:13px;border:1px solid #efe4f5;border-radius:12px;background:#fffaff;color:#76528d;font-size:13px;line-height:1.5}
+.ia-flow-step strong{display:block;color:#9555bd;margin-bottom:4px}
+.ia-empty-note{padding:15px;border-radius:12px;background:#fff6fb;border:1px solid #efd9e8;color:#765b76;line-height:1.6}
+@media(max-width:700px){.ia-flow{grid-template-columns:1fr 1fr}.ia-voice-tools select{width:100%}}
+
+</style>
+
+<section class="ia-page">
+  <header class="ia-head">
+    <div class="ia-eyebrow">RESUMEGEN.AI / MULTI-AGENT INTERVIEW SYSTEM</div>
+    <h1>{{ feature.title }}</h1>
+    <p>{{ feature.description }}</p>
+    {% if ollama_status %}
+      <div class="ia-status" title="Optional local language model status">{{ ollama_status.message }}</div>
+    {% endif %}
+  </header>
+
+  {% if is_history %}
+    <section class="ia-panel">
+      <h2>Your Interview Progress</h2>
+      <div class="ia-grid">
+        <div class="ia-stat"><strong>{{ progress.attempts }}</strong><span>Recent saved answers</span></div>
+        <div class="ia-stat"><strong>{{ progress.average }}%</strong><span>Average practice score</span></div>
+      </div>
+      {% if progress.categories %}
+        <h3>Progress by category</h3>
+        {% for category in progress.categories %}<span class="ia-chip">{{ category.name }}: {{ category.average }}% ({{ category.attempts }})</span>{% endfor %}
+      {% endif %}
+    </section>
+
+    <section class="ia-panel">
+      <h2>Saved Interview Answers</h2>
+      {% for item in history %}
+        <article class="ia-history">
+          <div class="ia-meta">{{ item.created_at|date:"d M Y, h:i A" }} · {{ item.category|title }} · Score {{ item.score }}/100</div>
+          <h3>{{ item.question }}</h3>
+          <p><strong>Your answer</strong><br>{{ item.answer }}</p>
+          <p><strong>Agent feedback</strong><br>{{ item.feedback }}</p>
+          {% if item.resume %}<div class="ia-meta">Resume: {{ item.resume.title|default:item.resume.full_name }}</div>{% endif %}
+        </article>
+      {% empty %}
+        <p class="ia-note">No practice attempts saved yet. Complete a mock interview to build your history.</p>
+      {% endfor %}
+    </section>
+
+  {% elif not state %}
+    <section class="ia-panel">
+      <h2>Set Up Your Mock Interview</h2>
+      {% if resumes %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="start">
+          <label for="resume_id">Choose your saved resume</label>
+          <select name="resume_id" id="resume_id" required>
+            <option value="">Select your resume</option>
+            {% for resume_item in resumes %}
+              <option value="{{ resume_item.pk }}">{{ resume_item.full_name }} | {{ resume_item.target_role|default:"Target role not added" }} | {{ resume_item.title }} | #{{ resume_item.pk }}</option>
+            {% endfor %}
+          </select>
+
+          {% if feature_slug == "answer-feedback" %}
+            <label for="custom_question">Your interview question</label>
+            <textarea name="custom_question" id="custom_question" required maxlength="1000" placeholder="Paste the interview question you want to practise answering..."></textarea>
+            <input type="hidden" name="question_count" value="5">
+          {% else %}
+            <div class="ia-grid">
+              <div>
+                <label for="difficulty">Difficulty level</label>
+                <select name="difficulty" id="difficulty">
+                  {% for value,label in difficulty_choices %}<option value="{{ value }}" {% if value == "intermediate" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="question_count">Main questions</label>
+                <select name="question_count" id="question_count">
+                  <option value="5">5 questions</option>
+                  <option value="10">10 questions</option>
+                  <option value="15">15 questions</option>
+                </select>
+              </div>
+            </div>
+          {% endif %}
+          <button class="ia-btn" type="submit">Start My Mock Interview →</button>
+        </form>
+      {% else %}
+        <div class="ia-empty-note"><strong>No saved Builder Resume was found.</strong><br>Create and save a resume in AI Resume Architect first. The Interview Coach uses the saved target role, skills and projects to personalize practice questions.</div>
+        <a class="ia-btn" href="{% url 'resumes:builder_create' %}">Create a Resume →</a>
+      {% endif %}
+    </section>
+
+  {% elif state.completed %}
+    <section class="ia-panel">
+      <div class="ia-result">
+        <div class="ia-meta">MOCK INTERVIEW COMPLETED</div>
+        <div class="ia-score">{{ state.final_average }}%</div>
+        <strong>Average practice score</strong>
+        <p class="ia-note">You submitted {{ state.attempts|length }} answers, including follow-up questions.</p>
+      </div>
+      <h2>Session Summary</h2>
+      {% for attempt in state.attempts %}
+        <article class="ia-history">
+          <div class="ia-meta">{% if attempt.kind == "followup" %}FOLLOW-UP{% else %}MAIN QUESTION{% endif %} · {{ attempt.word_count }} words · {{ attempt.score }}/100</div>
+          <p><strong>{{ attempt.question }}</strong></p>
+        </article>
+      {% endfor %}
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="reset">
+        <button class="ia-btn" type="submit">Start Another Interview →</button>
+      </form>
+      <button type="button" class="ia-btn alt" onclick="speakText('Your mock interview is complete. Your average practice score is {{ state.final_average }} percent. You submitted {{ state.attempts|length }} answers.')">🔊 Hear session summary</button>
+      <a class="ia-btn alt" href="{% url 'resumes:interview_coach_feature_action' 'interview-history' %}">View Full Interview History</a>
+    </section>
+
+  {% else %}
+    <section class="ia-panel">
+      <div class="ia-grid">
+        <div class="ia-stat"><strong>{{ state.resume_title }}</strong><span>Selected resume</span></div>
+        <div class="ia-stat"><strong>{{ state.difficulty|title }}</strong><span>Difficulty</span></div>
+      </div>
+      <p class="ia-meta">Question {{ state.index|add:1 }} of {{ state.questions|length }} · {{ current_question.kind|title }}</p>
+      <p class="ia-note">The number you selected is the number of main questions. A relevant follow-up may be added after each main answer.</p>
+      <div class="ia-progress"><span style="width:{{ progress_percent }}%"></span></div>
+
+      {% if result %}
+        <div style="margin-top:22px">
+          <h2>Previous Answer Review</h2>
+          <div class="ia-result"><div class="ia-score">{{ result.score }}/100</div><div>{{ result.word_count }} words reviewed</div></div>
+          <div class="ia-grid" style="margin-top:14px">
+            {% for dimension in result.dimensions %}
+              <div class="ia-stat"><strong>{{ dimension.score }}/{{ dimension.maximum }}</strong><span>{{ dimension.label }}</span></div>
+            {% endfor %}
+          </div>
+          <div id="feedback-to-speak">
+            <p class="ia-meta">{% if result.ai_generated %}Coaching written by your local Ollama model{% else %}Coaching written by the offline evaluation agents{% endif %}</p>
+            <h3>What went well</h3>
+            <ul class="ia-list">{% for item in result.strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+            <h3>Suggestions</h3>
+            <ul class="ia-list">{% for item in result.improvements %}<li>{{ item }}</li>{% endfor %}</ul>
+          </div>
+          <button type="button" class="ia-btn alt" onclick="readInterviewFeedback()">🔊 Read feedback aloud</button>
+          {% if result.star_check %}
+            <h3>STAR Coach review</h3>
+            {% for check in result.star_check %}<span class="ia-chip">{{ check.label }}: {% if check.present %}Present{% else %}Add detail{% endif %}</span>{% endfor %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if current_question %}
+        <div class="ia-question">{{ current_question.text }}</div>
+        <div class="ia-voice-tools">
+          <button type="button" class="ia-btn alt" onclick="readInterviewQuestion()">🔊 Listen to interviewer</button>
+          <button type="button" class="ia-btn alt" onclick="startInterviewDictation()">🎙️ Speak your answer</button>
+          <button type="button" class="ia-btn alt" onclick="stopInterviewDictation()">■ Stop voice</button>
+          <select id="voice-language" aria-label="Speech language">
+            <option value="en-IN" selected>English (India)</option>
+            <option value="en-US">English (US)</option>
+            <option value="ta-IN">Tamil (India)</option>
+          </select>
+        </div>
+        <p class="ia-voice-status" id="voice-status">Click “Listen to interviewer” to hear the question. Click “Speak your answer” and allow microphone access. You can edit the transcript before submitting.</p>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="action" value="submit">
+          <label for="answer">Your answer</label>
+          <textarea name="answer" id="answer" maxlength="12000" required placeholder="Explain your answer with a clear example..."></textarea>
+          <button class="ia-btn" type="submit">Submit Answer and Continue →</button>
+        </form>
+      {% endif %}
+      <form method="post" onsubmit="return confirm('Reset this active session? Saved answers will remain in Interview History.');">
+        {% csrf_token %}<input type="hidden" name="action" value="reset">
+        <button class="ia-btn alt" type="submit">Reset Session</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="ia-panel">
+    <h2>How the Six-Agent Interview Works</h2>
+    <div class="ia-flow">
+      <div class="ia-flow-step"><strong>01 · Resume Analyst</strong>Reads your saved target role, skills and project details.</div>
+      <div class="ia-flow-step"><strong>02 · Interviewer</strong>Creates role-related questions. With Ollama, questions can be generated by a local LLM.</div>
+      <div class="ia-flow-step"><strong>03 · You answer</strong>Speak into the microphone or type. The browser turns speech into editable text.</div>
+      <div class="ia-flow-step"><strong>04 · Answer Evaluator</strong>Reviews completeness, structure, relevance and clarity.</div>
+      <div class="ia-flow-step"><strong>05 · STAR + Follow-up</strong>Checks behavioral answers and asks a relevant follow-up.</div>
+      <div class="ia-flow-step"><strong>06 · Progress Coach</strong>Saves your answer and score, then updates your practice history.</div>
+    </div>
+    <p class="ia-note">Voice playback uses your browser/device speech voice. Microphone recognition support varies by browser; Chrome or Edge is recommended. If speech recognition is unavailable, type your answer. Numeric scores remain a practice rubric, not a hiring prediction.</p>
+  </section>
+
+  <a class="ia-back" href="{% url 'resumes:career_tool_detail' 'interview-coach' %}">← Back to AI Interview Coach</a>
+</section>
+
+{% if not is_history %}
+<script>
+let interviewRecognition = null;
+let interviewFinalTranscript = "";
+
+function selectedSpeechLanguage() {
+  const selector = document.getElementById("voice-language");
+  return selector ? selector.value : "en-IN";
+}
+
+function setVoiceStatus(message) {
+  const status = document.getElementById("voice-status");
+  if (status) status.textContent = message;
+}
+
+function speakText(text) {
+  const value = String(text || "").trim();
+  if (!value) {
+    setVoiceStatus("There is no text available to read aloud.");
+    return;
+  }
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    setVoiceStatus("Speech playback is not available in this browser. You can still read the text on screen.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(value);
+  utterance.lang = selectedSpeechLanguage();
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+  utterance.onstart = () => setVoiceStatus("The interviewer is speaking…");
+  utterance.onend = () => setVoiceStatus("Speech finished. You can answer now.");
+  utterance.onerror = () => setVoiceStatus("Speech playback stopped or failed. Try again.");
+  window.speechSynthesis.speak(utterance);
+}
+
+function readInterviewQuestion() {
+  const question = document.querySelector(".ia-question");
+  if (question) speakText("Interviewer asks: " + question.textContent.trim());
+}
+
+function readInterviewFeedback() {
+  const feedback = document.getElementById("feedback-to-speak");
+  if (feedback) speakText("Here is your interview feedback. " + feedback.innerText.replace(/\s+/g, " "));
+}
+
+function startInterviewDictation() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const answer = document.getElementById("answer");
+  if (!answer) return;
+  if (!SpeechRecognition) {
+    setVoiceStatus("Speech recognition is not supported in this browser. Use Chrome or Edge, or type your answer.");
+    return;
+  }
+  if (interviewRecognition) {
+    try { interviewRecognition.stop(); } catch (error) {}
+  }
+
+  interviewFinalTranscript = answer.value.trim();
+  interviewRecognition = new SpeechRecognition();
+  interviewRecognition.lang = selectedSpeechLanguage();
+  interviewRecognition.continuous = true;
+  interviewRecognition.interimResults = true;
+  interviewRecognition.maxAlternatives = 1;
+
+  interviewRecognition.onresult = function(event) {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript.trim();
+      if (event.results[i].isFinal && transcript) {
+        interviewFinalTranscript = (interviewFinalTranscript + " " + transcript).trim();
+      } else {
+        interim += transcript + " ";
+      }
+    }
+    answer.value = (interviewFinalTranscript + (interim ? " " + interim : "")).trim();
+    if (interim) setVoiceStatus("Listening: " + interim.trim());
+  };
+
+  interviewRecognition.onerror = function(event) {
+    let message = "Microphone error: " + event.error + ". You can type your answer instead.";
+    if (event.error === "not-allowed") message = "Microphone access was blocked. Allow microphone permission for 127.0.0.1 in Chrome/Edge site settings.";
+    if (event.error === "no-speech") message = "No speech detected. Click Speak your answer and try again.";
+    setVoiceStatus(message);
+  };
+
+  interviewRecognition.onend = function() {
+    setVoiceStatus("Voice input stopped. Review or edit the transcript, then submit your answer.");
+  };
+
+  try {
+    interviewRecognition.start();
+    setVoiceStatus("Microphone is listening. Speak naturally. Click Stop voice when you finish.");
+  } catch (error) {
+    setVoiceStatus("Could not start the microphone. Check browser permission or type your answer.");
+  }
+}
+
+function stopInterviewDictation() {
+  if (interviewRecognition) {
+    try { interviewRecognition.stop(); } catch (error) {}
+    interviewRecognition = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  setVoiceStatus("Voice stopped. Review your answer before submitting.");
+}
+
+window.addEventListener("beforeunload", function() {
+  if (interviewRecognition) {
+    try { interviewRecognition.stop(); } catch (error) {}
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+</script>
+{% endif %}
+{% endblock %}

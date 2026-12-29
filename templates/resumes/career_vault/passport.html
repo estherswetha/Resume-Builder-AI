@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Readiness Passport | ResumeGen.AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f7f4fc;
+            color: #33264a;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+        }
+
+        .passport {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 22px rgba(60, 40, 90, .08);
+        }
+
+        h1 {
+            color: #62428c;
+            margin-top: 0;
+        }
+
+        .score-card {
+            background: linear-gradient(120deg, #7454a3, #a58ad0);
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .progress {
+            background: #e9e1f2;
+            height: 14px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #7854a9;
+            height: 100%;
+        }
+
+        .check {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px;
+            border-bottom: 1px solid #eee8f5;
+        }
+
+        .complete { color: #27834a; font-weight: bold; }
+        .missing { color: #c34c4c; font-weight: bold; }
+
+        .buttons {
+            margin-top: 25px;
+        }
+
+        button, .back, .create {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #6d4b9c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .back { background: #88799b; }
+
+        .empty {
+            background: #fff3d9;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+
+            .container { margin: 0; max-width: none; }
+
+            .passport {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .buttons { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="passport">
+
+        <h1>Career Readiness Passport</h1>
+
+        <p>Your professional profile completeness report.</p>
+
+        {% if resume %}
+
+            <h2>{{ resume.full_name }}</h2>
+            <p>{{ resume.target_role|default:"Target role not provided" }}</p>
+            <p>Generated on: {{ generated_on|date:"F d, Y" }}</p>
+
+            <div class="score-card">
+                <div>Career Readiness Score</div>
+                <div class="score">{{ score }}%</div>
+                <div>{{ completed }} out of {{ total }} profile checks completed</div>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ score }}%;"></div>
+            </div>
+
+            <h2 style="margin-top: 30px;">Profile Checklist</h2>
+
+            {% for label, status in checks %}
+                <div class="check">
+                    <span>{{ label }}</span>
+
+                    {% if status %}
+                        <span class="complete">Completed</span>
+                    {% else %}
+                        <span class="missing">Missing</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <h2 style="margin-top: 30px;">What You Need to Complete</h2>
+
+            {% for item in missing %}
+                <div class="check">
+                    <span>{{ item }}</span>
+                    <span class="missing">Pending</span>
+                </div>
+            {% empty %}
+                <p class="complete">Excellent! All career readiness checks are complete.</p>
+            {% endfor %}
+
+            <p><strong>Certificates saved:</strong> {{ certificate_count }}</p>
+
+        {% else %}
+
+            <div class="empty">
+                <h2>Resume required</h2>
+                <p>Create a resume first to generate your Career Readiness Passport.</p>
+
+                <a class="create" href="{% url 'resumes:builder_create' %}">
+                    Create Resume
+                </a>
+            </div>
+
+        {% endif %}
+
+        <div class="buttons">
+            <button onclick="window.print()">Print / Save as PDF</button>
+
+            <a class="back" href="{% url 'resumes:career_vault_dashboard' %}">
+                Back to Career Vault
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

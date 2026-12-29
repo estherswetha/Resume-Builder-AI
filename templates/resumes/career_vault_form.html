@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Career Vault{% endblock %}
+{% block content %}
+<style>
+.cv-form-page{min-height:80vh;padding:45px 5%;background:linear-gradient(135deg,#fff8fc,#f3efff);color:#563b6d}.cv-form-wrap{max-width:760px;margin:auto;background:#fff;border:1px solid #eadcf0;border-radius:22px;padding:30px;box-shadow:0 12px 30px rgba(78,48,96,.06)}.cv-form-wrap h1{margin-top:0}.cv-form-wrap label{display:block;font-weight:700;margin:15px 0 7px;color:#604773}.cv-input{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #e3d5e9;border-radius:11px;background:#fff;color:#513b62}.cv-help{color:#8d8098;font-size:13px}.cv-submit{margin-top:20px;border:0;border-radius:999px;padding:13px 20px;background:linear-gradient(100deg,#d884bf,#9254c4);color:white;font-weight:800;cursor:pointer}.errorlist{color:#ba4158}
+</style>
+<section class="cv-form-page"><div class="cv-form-wrap">
+<h1>{{ page_title }}</h1><p class="cv-help">Add a certificate or professional credential. You can attach a PDF, PNG or JPG file up to 5 MB.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+ {% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="cv-help">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="errorlist">{{ error }}</div>{% endfor %}{% endfor %}
+ {% if form.non_field_errors %}<div class="errorlist">{{ form.non_field_errors }}</div>{% endif %}
+ <button type="submit" class="cv-submit">{{ submit_label }}</button>
+ <a href="{% url 'resumes:career_vault_dashboard' %}" style="margin-left:12px;color:#86509d;font-weight:700;text-decoration:none">Cancel</a>
+</form></div></section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}AI Interview Coach | ResumeGen.AI{% endblock %}
+
+{% block content %}
+<style>
+.ic-page{min-height:85vh;padding:52px 5%;background:#faf5ff}
+.ic-head{text-align:center;margin:0 auto 42px;max-width:900px}
+.ic-eyebrow{color:#bd76b9;font-size:13px;font-weight:800;letter-spacing:2px}
+.ic-head h1{color:#513b70;font-size:40px;margin:15px 0}
+.ic-head p{color:#8c7e9b;font-size:16px;line-height:1.8}
+.ic-wrap{max-width:1250px;margin:auto}
+.ic-section-title{color:#513b70;font-size:24px;margin:0 0 22px}
+.ic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ic-card{background:#fff;border:1px solid #eadcf5;border-radius:20px;padding:24px;display:flex;flex-direction:column;min-height:205px;transition:.25s}
+.ic-card:hover{transform:translateY(-5px);border-color:#bd83d7;box-shadow:0 12px 28px rgba(143,75,175,.13)}
+.ic-card-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.ic-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#f8e4f4,#eee1ff);font-size:23px}
+.ic-number{color:#bd76b9;font-size:11px;font-weight:800;letter-spacing:1px}
+.ic-card h3{color:#563c70;font-size:19px;margin:0 0 9px}
+.ic-card p{color:#8b7e96;font-size:14px;line-height:1.7;margin:0 0 18px}
+.ic-card form{margin-top:auto}
+.ic-button{width:100%;padding:13px 17px;border:0;border-radius:30px;background:linear-gradient(110deg,#dc91c2,#9856ce);color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:.25s}
+.ic-button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(152,86,206,.2)}
+.ic-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 34px}
+.ic-stat{background:#fff;border:1px solid #eadcf5;border-radius:16px;padding:18px;text-align:center}
+.ic-stat strong{display:block;color:#9455bd;font-size:27px}
+.ic-stat span{color:#897b95;font-size:13px}
+.ic-agents{margin-top:34px;background:#fff;border:1px solid #eadcf5;border-radius:20px;padding:24px}
+.ic-agent-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ic-agent{background:#fffaff;border:1px solid #f0e5f5;border-radius:12px;padding:13px;color:#684c7d;font-size:13px;font-weight:700}
+.ic-bottom{text-align:center;margin-top:32px}
+.ic-bottom a{display:inline-block;padding:14px 28px;border-radius:30px;background:#fff;border:1px solid #d9b9e8;color:#9253b8;font-weight:800;text-decoration:none}
+@media(max-width:720px){.ic-grid{grid-template-columns:1fr}.ic-agent-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ic-progress{grid-template-columns:1fr}.ic-head h1{font-size:31px}}
+</style>
+
+<section class="ic-page">
+  <header class="ic-head">
+    <div class="ic-eyebrow">05 / PREPARE WITH MULTI-AGENT PRACTICE</div>
+    <h1>AI Interview Coach</h1>
+    <p>Practice realistic interview rounds, answer follow-up questions, receive structured feedback and track your progress using six cooperating local agents.</p>
+  </header>
+
+  <div class="ic-wrap">
+    <div class="ic-progress">
+      <div class="ic-stat"><strong>{{ progress.attempts }}</strong><span>Saved answers</span></div>
+      <div class="ic-stat"><strong>{{ progress.average }}%</strong><span>Recent average practice score</span></div>
+      <div class="ic-stat"><strong>{{ total_resumes }}</strong><span>Saved resumes available</span></div>
+    </div>
+
+    <h2 class="ic-section-title">Choose Your Interview Practice</h2>
+
+    <div class="ic-grid">
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">💻</div><div class="ic-number">01 / TECHNICAL</div></div>
+        <h3>Technical Questions</h3>
+        <p>Role-based questions about Python, Django, SQL, APIs, databases and technologies in your resume. Choose 5, 10 or 15 questions.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'technical-questions' %}"><button class="ic-button" type="submit">Start Technical Mock Interview →</button></form>
+      </article>
+
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">🤝</div><div class="ic-number">02 / HR ROUND</div></div>
+        <h3>HR Questions</h3>
+        <p>Practice introductions, strengths, career goals, teamwork, motivation and workplace scenarios with follow-up questions.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'hr-questions' %}"><button class="ic-button" type="submit">Start HR Mock Interview →</button></form>
+      </article>
+
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">🎯</div><div class="ic-number">03 / BEHAVIORAL</div></div>
+        <h3>Behavioral Questions</h3>
+        <p>Practice workplace situations. The STAR Coach checks Situation, Task, Action and Result in each answer.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'behavioral-questions' %}"><button class="ic-button" type="submit">Start Behavioral Mock Interview →</button></form>
+      </article>
+
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">🎙️</div><div class="ic-number">04 / VOICE + TEXT</div></div>
+        <h3>Voice and Text Practice</h3>
+        <p>Run a mixed interview, listen to a question, dictate your response when browser speech recognition is available, or type it.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'voice-text-practice' %}"><button class="ic-button" type="submit">Start Voice and Text Practice →</button></form>
+      </article>
+
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">🧭</div><div class="ic-number">05 / ANSWER LAB</div></div>
+        <h3>Answer Feedback</h3>
+        <p>Enter your own interview question, submit an answer and receive a score with strengths and improvement suggestions.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'answer-feedback' %}"><button class="ic-button" type="submit">Open Answer Feedback Lab →</button></form>
+      </article>
+
+      <article class="ic-card">
+        <div class="ic-card-head"><div class="ic-icon">📚</div><div class="ic-number">06 / PROGRESS</div></div>
+        <h3>Interview History</h3>
+        <p>Review saved questions, answers, practice scores, feedback and recent progress by interview category.</p>
+        <form method="get" action="{% url 'resumes:interview_coach_feature_action' 'interview-history' %}"><button class="ic-button" type="submit">View Interview History →</button></form>
+      </article>
+    </div>
+
+    <section class="ic-agents">
+      <h2 class="ic-section-title">Your Interview Agent Team</h2>
+      <div class="ic-agent-list">
+        {% for agent in agent_names %}<div class="ic-agent">✦ {{ agent }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <div class="ic-bottom"><a href="{% url 'resumes:builder_history' %}">Choose or Update a Saved Resume ↗</a></div>
+  </div>
+</section>
+{% endblock %}
