@@ -1,4 +1,4 @@
-﻿
+
 """
 Django settings for config project.
 
@@ -137,10 +137,6 @@ TEMPLATES = [
 ]
 
 
-# --------------------------------------------------
-# WSGI CONFIGURATION
-# --------------------------------------------------
-
 WSGI_APPLICATION = "config.wsgi.application"
 
 
@@ -251,16 +247,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # Render static files
-STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
 # ============================================================
 # DJANGO PRODUCTION ERROR LOGGING
 # ============================================================
@@ -283,3 +270,20 @@ LOGGING = {
         },
     },
 }
+
+
+# ============================================================
+# RENDER STATIC FILE CONFIGURATION
+# ============================================================
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
